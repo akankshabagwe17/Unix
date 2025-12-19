@@ -1,0 +1,4 @@
+---
+# vars file for patching_with_reboot
+
+output_file_post: os_info_post.csv

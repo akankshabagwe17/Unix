@@ -1,0 +1,66 @@
+########################################################
+# Playbook created by spawn on 12Feb2018_154722 by jjacquez
+########################################################
+---
+- name: Creating "{{ guest }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from cmilsbtest03
+      vmware_guest:
+        hostname: 10.124.61.23
+        username: root
+        password: newroot
+        validate_certs: no
+        datacenter: "Management"
+        cluster: "Cluster1"
+        name: "{{ guest }}"
+        template: cmilsbtest03
+        state: poweredon
+
+        networks:
+         - name: "VM Network"
+           type: static
+           network_type: standard
+           ip: "{{ GuestIP }}"
+           netmask: "{{ GuestNetmask }}"
+           gateway: "{{ GuestGateway }}"
+
+         - name: "VM Network"
+           type: "static"
+           device_type: "vmxnet3"
+           ip: "192.192.168.160"
+           netmask: "255.255.255.0"
+     
+
+         - name: "br-int"
+           type: "static"
+           device_type: "e1000"
+           ip: "192.192.168.161"
+           netmask: "255.255.255.0"
+     
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+
+          - disk0:
+            size_gb: 16
+            type: eagerZeroedThick
+            datastore: datastore1
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

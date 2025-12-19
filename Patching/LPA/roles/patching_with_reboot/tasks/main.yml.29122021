@@ -1,0 +1,41 @@
+---
+     - name: Update YUM Package 
+       command: /usr/bin/sudo yum -y update yum
+       register: result_out
+       ignore_errors: yes
+       no_log: True
+
+
+     - name: Apply patches
+       become: true
+       command: /usr/bin/sudo yum -y --security --exclude docker*,ansible*,redis*,openshift*,atomic*  update
+       register: result_out
+       ignore_errors: yes
+       no_log: True
+
+     - name: Update Red-Hat Release Package
+       become: true
+       command: /usr/bin/sudo yum -y update redhat-release-server
+       ignore_errors: yes
+       no_log: True
+
+     - meta: flush_handlers
+
+     - name: Patched Server
+       become: true
+       become_method: sudo
+       local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/SPRINT/non-prod/build_logs/patch/patchlog.csv
+       notify:
+         - Restart server
+         - Wait for host
+       when: '"Complete" in result_out.stdout' 
+       ignore_errors: yes
+
+     - name: No patches found to apply so marking server as patched
+       become: true
+       become_method: sudo
+       local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/SPRINT/non-prod/build_logs/patch/patchlog.csv
+       when: '"No Packages marked for Update" in result_out.stdout' 
+       ignore_errors: yes
+
+     - meta: flush_handlers

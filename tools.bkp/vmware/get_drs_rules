@@ -1,0 +1,90 @@
+#!/bin/bash
+#########################################################################
+# Get DRS rules about VM-VM and VM-HOST rules
+#
+#
+#
+#########################################################################
+CurrentTime=$(date)
+DateTime=$(date +%d%b%Y_%H%M%S)
+AnsiblePlaybook=/usr/bin/ansible-playbook
+DynPlaybook=/sysadmin/tools/vmware/tmp/dyn_playbook.$$.yml
+InvFile=/sysadmin/tools/vmware/hosts.ini
+Ssh=/usr/bin/ssh
+
+ShowObjectTypes() {
+        $Ssh $vMAUser@$vMAHost $vMADCCluster --server $1 --username $2 --password $3
+}
+
+## Define functions
+Banner() {
+echo "+---------------------------------------+"
+echo "| Wellcome to vSphere DRS Dumping tool  |"
+echo "+---------------------------------------+"
+echo
+}
+
+## Main
+echo
+Banner
+echo -n "Enter vCenter IP: "
+read vCenterIP
+[[ -z "$vCenterIP" ]] && echo "You have not enter the vCenter, exiting" && exit 1
+echo
+echo -n "Enter Username: "
+read vCenterUser
+[[ -z "$vCenterUser" ]] && echo "You have not enter the vCenter User, exiting" && exit 1
+echo
+echo -n "Enter Pasword: "
+read -s vCenterPass
+[[ -z "$vCenterPass" ]] && echo "You have not enter the vCenter User, exiting" && exit 1
+echo
+echo
+echo "Getting Datacenter and Cluster details, please wait.."
+echo
+ShowObjectTypes $vCenterIP $vCenterUser $vCenterPass
+echo "+----------------------------------------------+"
+#echo -n "Enter Target Datacenter Name:[] "
+#read DatacenterName
+#[[ -z "$DatacenterName" ]] && echo "Invalid Datacenter Name argument, exiting" && exit 1
+#echo
+
+echo -n "Enter Cluster Name:[] "
+read ClusterName
+[[ -z "$ClusterName" ]] && echo "Invalid Cluster Name argument, exiting" && exit 1
+echo
+
+## No need to enter Cluster Name
+## echo -n "Enter Target Cluster name:[] "
+## read ClusterName
+## [[ -z "$ClusterName" ]] && echo "Invalid Cluster Name argument, exiting" && exit 1
+
+echo "########################################################
+# Playbook created by get_drs_rules on $DateTime by `whoami`
+########################################################
+---
+- name: Checking vCenter \"{{ $vCenterIP }}\"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Getting DRS facts
+      vmware_drs_rule_facts:
+        hostname: \"$vCenterIP\"
+        username: \"$vCenterUser\"
+        password: \"$vCenterPass\"
+        #datacenter: \"$DatacenterName\"
+        cluster_name: \"$ClusterName\"
+      register: datacenter_drs_facts
+     
+    - name: Printing DRS details
+      debug:
+        msg: \"{{ datacenter_drs_facts.stdout_lines }}\"
+
+" >> $DynPlaybook
+ 
+$AnsiblePlaybook -vv -i $InvFile $DynPlaybook
+
+

@@ -1,0 +1,7 @@
+---
+# tasks file for refresh_repo
+- name: Refresh Subscription
+  become: yes
+  become_user: ctsadmin
+  raw:  ssh {{inventory_hostname}} /usr/bin/sudo subscription-manager refresh
+  delegate_to: 127.0.0.1

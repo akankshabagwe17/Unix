@@ -1,0 +1,8 @@
+---
+# tasks file for update_sendmail_config
+
+- name: Update Send_Mail Configuration
+  raw: /usr/bin/sudo touch /etc/mail/sendmail.cf 
+
+- name: Update Send_Mail Configuration
+  raw: /usr/bin/sudo touch /etc/mail/submit.cf

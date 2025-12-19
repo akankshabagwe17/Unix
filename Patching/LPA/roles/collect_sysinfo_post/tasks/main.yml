@@ -1,0 +1,51 @@
+---
+# tasks file for collect_sysinfo_post
+
+- name: Delete old file
+  file: 
+    path: /ansible/CMI/ALTICE/non-prod/build_logs/patching/collect_sysinfo_post.csv
+    state: absent
+  delegate_to: localhost
+  run_once: true
+
+- name: Creating post collect sysinfo file
+  local_action: shell echo "{{ ansible_hostname }},{{ ansible_product_name }},RHEL {{ ansible_distribution_version}},{{ ansible_kernel }}" >> /ansible/CMI/ALTICE/non-prod/build_logs/patching/collect_sysinfo_post.csv
+  ignore_errors: yes
+
+
+#- name: Fill OS Info
+  #lineinfile:
+    #path: "{{ output_file_post }}"
+    #state: present
+    #line: "{{ ansible_hostname }},\
+      #{{ ansible_product_name }},\
+      #RHEL {{ ansible_distribution_version  }},\
+      #{{ ansible_kernel }}"
+  # Tries to prevent concurrent writes.
+  #throttle: 1
+  #delegate_to: localhost
+
+#- name: Send pre and post collect_sysinfo email
+
+  #mail:
+    #host: localhost
+    #port: 25
+    #from: "gsspocans@amdocs.com"
+    #secure: never
+    #subject: 'Pre and Post Sysinfo '
+    #to:
+    #- Ashwin.Kalele@amdocs.com
+    #- Manish.Mali@amdocs.com
+    #- Mayur.Sawant@amdocs.com
+    #- Rakesh.Nayak@amdocs.com
+    #- Siddharth.Kamble@amdocs.com
+    #- vijay.patil1@amdocs.com
+    #- Manohar.Chavan@amdocs.com
+    #- Mohit.Shokeen@amdocs.com
+    #body: "Here is attached csv file for pre and post sysinfo"
+    #attach:
+    #- "{{ output_file_post }}"
+    #- "{{ output_file_pre }}"
+    #charset: utf8
+  #run_once: true
+  #delegate_to: localhost 

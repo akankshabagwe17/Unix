@@ -1,0 +1,249 @@
+#!/bin/bash
+################################################################################
+# Descrioption: Script to build virtualized/Container Systems
+#
+#
+# Author: Jewsco  Jacquez
+# Created on: May 08, 2017
+# Last updated on: 
+#
+################################################################################
+DynPlaybook=/sysadmin/tools/sysmaker/tmp/sysmaker_play.$$.yml
+TmpFile=/tmp/sysmaker.tmpfile.$$
+DiskInfoPlayTmp=/tmp/sysmaker.diskinfo.$$
+NetworkInfoPlayTmp=/tmp/sysmaker.networkinfo.$$
+AnsiblePlaybook=/usr/bin/ansible-playbook
+HostsSettings=/sysadmin/tools/sysmaker/hosts.ini
+DateTime=$(date +%d%b%Y_%H%M%S)
+SysMakerVersion="1.0"
+Ssh=/usr/bin/ssh
+MySQL=/usr/bin/mysql
+DBAdmin="formsadmin"
+Database="amdocsforms"
+
+## Define functions
+SysMakerBanner() {
+echo "+-----------------------------------------------------------------+"
+echo "| Welcome to Sysmaker - A tool for provisioning VM and Container  |"
+echo "|                                                                 |"
+echo "| version:$SysMakerVersion                                powered by: MariaDB  |"
+echo "+-----------------------------------------------------------------+"
+echo
+}
+
+ShowCountry() {
+	$MySQL -u$DBAdmin -p$DBPass -e "use $Database; SELECT country_id, country_desc from t_country" 	 
+}
+
+ShowSitePerCountry() {
+	$MySQL -u$DBAdmin -p$DBPass -e "use $Database; SELECT site_id, site_desc from t_site WHERE country_id=$CountryId" 	 
+}
+
+ShowCustomerPerSite() {
+	$MySQL -u$DBAdmin -p$DBPass -e "use $Database; SELECT customer_id, customer_desc from t_customer WHERE customer_id IN ( SELECT customer_id from t_environment where site_id=$SiteId)"
+}
+
+ShowEnvPerCustomer() {
+	$MySQL -u$DBAdmin -p$DBPass -e "use $Database; SELECT environment_id, environment_desc from t_environment WHERE customer_id=$CustomerId and site_id=$SiteId"
+}
+
+GetVcenter() {
+	$MySQL --batch --silent -u$DBAdmin -p$DBPass -e "use $Database; SELECT vcenter_ip from t_vcenter WHERE environment_id=$EnvironmentId"
+}
+
+ShowObjectTypes() {
+ 	$Ssh $vMAUser@$vMAHost $vMAListTypes --server $1 --username $2 --password $3
+}
+
+GetDiskDetails() {
+ 	$Ssh $vMAUser@$vMAHost $vMAVmdisk --server $1 --username $2 --password $3 --vmname $4
+}
+
+IPAddressInfo() {
+echo "        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: \"{{ deploy.instance.ipv4 }} {{ guest }}\"
+"
+}
+
+## Main
+clear
+SysMakerBanner
+ShowCountry
+echo -n "Enter Country ID:[] "
+read CountryId
+clear
+SysMakerBanner
+echo
+ShowSitePerCountry
+echo -n "Enter Site ID:[] "
+read SiteId
+clear
+SysMakerBanner
+echo
+ShowCustomerPerSite
+echo -n "Enter Customer ID:[] "
+read CustomerId
+clear
+SysMakerBanner
+echo
+ShowEnvPerCustomer
+echo -n "Enter Environment ID:[] "
+read EnvironmentId
+VcenterIP=`GetVcenter`
+
+## Debug
+#echo "vCenter: $VcenterIP"
+if [ -z "$VcenterIP" ]; then
+   echo
+   echo "No vCenter available. Exiting!"
+   echo 
+   exit
+fi
+echo
+echo "You will be connected to vCenter:[$VcenterIP]"
+echo
+echo -n "Enter vCenter Admin User:[] "
+read VcenterUser
+echo -n "Enter password:[] "
+read -s VcenterPass
+echo
+echo
+
+ShowObjectTypes $VcenterIP $VcenterUser $VcenterPass 
+if [ $? -ne 0 ]; then
+   echo "Failed to access the $VcenterIP, Exiting.."
+   echo
+   exit
+fi
+
+echo "+----------------------------------------------+"
+echo -n "Enter Datacenter Name:[] "
+read DatacenterName
+echo
+echo -n "Enter Cluster name:[] "
+read ClusterName
+echo 
+echo -n "Enter Datastore name:[] "
+read DatastoreName
+echo
+echo -n "Enter Network Name:[] "
+read NetworkName
+echo
+echo -n "Enter VM Name/Template to clone from:[] "
+read SourceVM
+echo
+
+DiskCount=0
+declare -a VMDiskInGbs
+GetDiskDetails $VcenterIP $VcenterUser $VcenterPass $SourceVM > $TmpFile 
+while read DiskDetails
+do
+   echo "$DiskDetails"
+   if [[ "$DiskDetails" == *disk* ]]; then
+      VMDiskInKB=$(echo $DiskDetails | awk -F":" '{print $2}' | awk '{print $1}' |  sed -e 's/ //g')
+      VMDiskInGb=$(echo "$VMDiskInKB / 1024 /1024" |bc)
+      VMDiskInGbs[$DiskCount]="disk${DiskCount} $VMDiskInGb"
+echo "
+          - disk${DiskCount}:
+            size_gb: $VMDiskInGb
+            type: thin
+            datastore: "$DatastoreName"
+" >> $DiskInfoPlayTmp
+
+      ((DiskCount++))
+      continue
+   fi
+done < $TmpFile
+rm -f $TmpFile
+
+
+echo
+echo "Enter name of new VM Name with IP. Syntax is <VM_Name>:<IP_address>"
+echo -n "Separate with space if more than one:[] "
+read NewVM
+
+if [ -z "$NewVM" ]; then
+   echo "Exiting, no new VM Names provided."
+   exit
+fi
+
+echo
+echo -n "Enter VM Netmask[]: "
+read VMNetmask
+
+echo
+echo -n "Enter VM Gateway[]: "
+read VMGateway
+
+ 
+
+## Preparing dynamic playbook
+
+echo "########################################################
+# Playbook created by sysmaker on $DateTime by `whoami`
+########################################################
+---
+- name: Creating \"{{ guest }}\"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from $SourceVM
+      vmware_guest:
+        hostname: "$VcenterIP"
+        username: "$VcenterUser"
+        password: "$VcenterPass"
+        validate_certs: no
+        datacenter: \"$DatacenterName\"
+        cluster: \"$ClusterName\"
+        name: \"{{ guest }}\"
+        template: "$SourceVM"
+        state: poweredon
+
+        networks:
+         - name: \"$NetworkName\"
+           type: "vmxnet3"
+           network_type: "standard"
+           ip: \"{{ GuestIP }}\"
+           netmask: \"{{ GuestNetmask }}\"
+           gateway: \"{{ GuestGateway }}\"
+
+        hardware:
+          scsi: "paravirtual"
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+`cat $DiskInfoPlayTmp`
+
+`IPAddressInfo`
+
+" > $DynPlaybook
+
+echo
+echo "Running Ansible based from dynamic playbook [`basename $DynPlaybook`]."
+echo
+
+if [ ! -s "$DynPlaybook" ]; then
+   echo "Failed to create playbook"
+   echo
+   exit
+fi 
+
+## Create the guest
+for NewGuest in $NewVM
+do 
+   GuestName=$(echo $NewGuest | cut -d: -f1)
+   GuestIP=$(echo $NewGuest | cut -d: -f2)
+   $AnsiblePlaybook -i $HostsSettings $DynPlaybook -e guest=$GuestName -e GuestIP=$GuestIP -e GuestNetmask=$GuestNetmask -e GuestGateway=$GuestGateway
+done
+
+## Cleanup
+rm -f $DiskInfoPlayTmp

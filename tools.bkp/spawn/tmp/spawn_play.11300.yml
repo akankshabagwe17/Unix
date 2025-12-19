@@ -1,0 +1,64 @@
+########################################################
+# Playbook created by spawn on 19May2017_090120 by jjacquez
+########################################################
+---
+- name: Creating "{{ guest }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from cmilvcmdmon01
+      vmware_guest:
+        hostname: 10.124.201.60
+        username: root
+        password: plu10to0
+        validate_certs: no
+        datacenter: "CMD DC"
+        cluster: "CMICMDSILO1"
+        name: "{{ guest }}"
+        template: cmilvcmdmon01
+        state: poweredon
+
+        networks:
+         - name: "CMC_MODESTO|AP_CMCM|OPS_MONITORING"
+           type: vmxnet3
+           network_type: standard
+           ip: "{{ GuestIP }}"
+           netmask: "{{ GuestNetmask }}"
+           gateway: "{{ GuestGateway }}"
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+
+          - disk0:
+            size_gb: 120
+            type: thin
+            datastore: Modesto_Taurus_DS05
+
+
+          - disk1:
+            size_gb: 100
+            type: thin
+            datastore: Modesto_Taurus_DS05
+
+
+          - disk2:
+            size_gb: 50
+            type: thin
+            datastore: Modesto_Taurus_DS05
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

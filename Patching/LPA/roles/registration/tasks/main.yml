@@ -1,0 +1,50 @@
+---
+# tasks file for registration
+
+
+- name: Katello installation if india server
+  command: rpm -Uvh http://10.19.216.80/pub/katello-ca-consumer-latest.noarch.rpm --force
+  when: ansible_hostname.startswith("in")
+
+- name: Katello installation if ISR server
+  command: rpm -Uvh http://10.234.53.45/pub/katello-ca-consumer-latest.noarch.rpm --force
+  when: ansible_hostname.startswith("il")
+
+- name: Install katello on Server
+  command: rpm -Uvh http://10.234.53.45/pub/katello-ca-consumer-latest.noarch.rpm --force
+  when: ( not ansible_hostname.startswith("il")  and not ansible_hostname.startswith("in"))
+
+
+- name: Register to 6.10 server
+  redhat_subscription:
+   state: present
+   activationkey: "{{ key11 }}"
+   org_id: "{{ org }}"
+   force_register: yes
+  when: (ansible_os_family == "RedHat" and ansible_distribution_major_version == "6")
+  register: rh610
+  ignore_errors: yes
+
+
+- name: Register to 77 server
+  redhat_subscription:
+   state: present
+   activationkey: "{{ key18 }}"
+   org_id: "{{ org }}"
+   force_register: yes
+  when: (ansible_os_family == "RedHat" and ansible_distribution_major_version == "7")
+  register: rh77
+  ignore_errors: yes
+
+
+- name: enable additional repos if server is Redhat 6.X
+  command: "{{ item }}"
+  with_items:
+   - subscription-manager repos --enable=rhel-6-server-optional-rpms
+   - subscription-manager repos --enable=rhel-6-server-extras-rpms
+  when: ansible_os_family == "RedHat" and ansible_distribution_major_version == "6"
+  ignore_errors: yes
+
+- name: cleaning yum
+  command: yum clean all
+  ignore_errors: yes    

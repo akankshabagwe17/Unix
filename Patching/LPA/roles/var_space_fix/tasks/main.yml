@@ -1,0 +1,17 @@
+---
+    - name: get usage of /var before clean up
+      shell: df -kP /var | grep -v Filesystem | awk '{print $(NF -1)}'
+      register: busage
+
+    - name: print usage of /var before clean up
+      debug: msg="Usage of /var before cleanup is {{ busage.stdout }}"
+    
+    - name: remove  YUM Cache
+      raw: /usr/bin/sudo rm -rf /var/cache/yum/*
+
+    - name: get usage of /var after clean up
+      shell: df -kP /var | grep -v Filesystem | awk '{print $(NF -1)}'
+      register: usage
+
+    - name: print usage of /var after clean up
+      debug: msg="Usage of /var after cleanup is {{ usage.stdout }}"

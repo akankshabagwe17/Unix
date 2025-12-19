@@ -1,0 +1,114 @@
+---
+# tasks file for update_cv
+
+- name: Change Content View for  SB DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when:  " 'mwhlsb' in inventory_hostname" 
+  delegate_to: localhost
+
+- name: Change Content View for  SB PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilsb' in inventory_hostname) or ('cmilvsb' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  SPRINT DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('mwhlsp' in inventory_hostname) or ('mwhlvsp' in inventory_hostname) or ('mwhlvs' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  SPRINT PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilsp' in inventory_hostname) or ('cmilvsp' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  METRO DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}
+  when: ('mwhlvmp' in inventory_hostname) or ('atllmp' in inventory_hostname) or ('atllvmp'  in inventory_hostname) or ('mwhlmp' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  METRO PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmil6' in inventory_hostname) or ('cmilmp' in inventory_hostname) or ('cmilvmp' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  CMD DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('mwhlvcmd' in inventory_hostname) or ('mwhlcmd' in inventory_hostname) or ('mwhlvcqd' in inventory_hostname) or ('mwhlvcxm' in inventory_hostname) or ('mwhlvcdp' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  CMD PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilcmd' in inventory_hostname) or ('cmilvcmd' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  CME DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('mwhlvcmm' in inventory_hostname) or ('mwhlvcmp' in inventory_hostname) or ('mwhlvcme' in inventory_hostname) or ('mwhlvcom' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  CME PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilcom' in inventory_hostname) or ('cmilvcme' in inventory_hostname) or ('cmilvcmm' in inventory_hostname) or ('cmilcme' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  USCC DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('mwhlusc' in inventory_hostname) or ('mwhlvusc' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  USCC PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilusc' in inventory_hostname) or ('cmilvusc' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  ALTICE DR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('mwhlcb' in inventory_hostname) or ('mwhlvcb' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  ALTICE PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilcb' in inventory_hostname) or ('cmilvcb' in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  CRICKET SFR hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('mwhlvat' in inventory_hostname) or ('mwhlat' in inventory_hostname) or ('atllat' in inventory_hostname) or  ('atllvat'  in inventory_hostname)
+  delegate_to: localhost
+
+- name: Change Content View for  CRICKET PROD hosts to Latest
+  become: yes
+  become_user: ctsadmin
+  raw: ssh cmilsat04  /usr/bin/sudo  /root/scripts/alter_env_to_Jun_01_2021.sh  {{inventory_hostname}}.amdocs.com
+  when: ('cmilat' in inventory_hostname) or ('cmilvat' in inventory_hostname)
+  delegate_to: localhost

@@ -1,0 +1,48 @@
+########################################################
+# Playbook created by spawn on 07Feb2018_170950 by miguelle
+########################################################
+---
+- name: Creating "{{ guest }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from mwhlvatkaf21
+      vmware_guest:
+        hostname: 10.204.6.200
+        username: root
+        password: plu10to0
+        validate_certs: no
+        datacenter: "Cricket ACE"
+        cluster: "mwhlvatponcl"
+        name: "{{ guest }}"
+        template: mwhlvatkaf21
+        state: poweredon
+
+        networks:
+         - name: "PLAB_New"
+           type: static
+           network_type: standard
+           ip: "{{ GuestIP }}"
+           netmask: "{{ GuestNetmask }}"
+           gateway: "{{ GuestGateway }}"
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

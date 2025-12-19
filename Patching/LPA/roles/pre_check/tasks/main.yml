@@ -1,0 +1,11 @@
+---
+# tasks file for pre_check
+
+- name: Creating backup dir
+  local_action: shell mkdir -p /tmp/{{ inventory_hostname }}_`date +"%d-%m-%y"`
+
+- name : Running Pre_check Script
+  shell: |
+     /usr/bin/sh /var/crash/linux_health_cons.sh pre > /dev/null 2>&1
+     scp -rp /root/*.pre gsspocans:/tmp/{{ inventory_hostname }}_`date +"%d-%m-%y"`/
+

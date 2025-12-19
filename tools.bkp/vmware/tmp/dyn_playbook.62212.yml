@@ -1,0 +1,24 @@
+########################################################
+# Playbook created by get_drs_rules on 09Apr2018_124100 by jjacquez
+########################################################
+---
+- name: Checking vCenter "{{ 10.98.163.37 }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Getting DRS facts
+      vmware_drs_rule_facts:
+        hostname: "{{ 10.98.163.37 }}"
+        username: "{{ ddmi_user }}"
+        password: "{{ unix11 }}"
+        datacenter: "{{ PLABSPRTCDC }}"
+      register: datacenter_drs_facts
+     
+    - name: Printing DRS details
+      debug:
+        msg: "datacenter_drs_facts.stdout_lines"
+
+

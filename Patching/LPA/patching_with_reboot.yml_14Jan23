@@ -1,0 +1,6 @@
+---
+- hosts: all
+  serial: 15
+  gather_facts: yes
+  roles:
+    - patching_with_reboot

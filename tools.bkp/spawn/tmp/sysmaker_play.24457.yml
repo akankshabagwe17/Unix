@@ -1,0 +1,58 @@
+########################################################
+# Playbook created by sysmaker on 11May2017_160152 by jjacquez
+########################################################
+---
+- name: Creating "{{ guest }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from node1
+      vmware_guest:
+        hostname: 10.124.61.23
+        username: root
+        password: newroot
+        validate_certs: no
+        datacenter: "Management"
+        cluster: "Cluster1"
+        name: "{{ guest }}"
+        template: node1
+        state: poweredon
+
+        networks:
+         - name: "VM Network"
+           type: vmxnet3
+           network_type: standard
+           ip: "{{ GuestIP }}"
+           netmask: "{{ GuestNetmask }}"
+           gateway: "{{ GuestGateway }}"
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+
+          - disk0:
+            size_gb: 16
+            type: thin
+            datastore: datastore2
+
+
+          - disk1:
+            size_gb: 1
+            type: thin
+            datastore: datastore2
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

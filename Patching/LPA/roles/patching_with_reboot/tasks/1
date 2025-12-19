@@ -1,0 +1,37 @@
+---
+     - name: Update YUM Package 
+       become: true
+       become_method: sudo
+       become_user: root
+       command: yum -y update yum
+       register: result_out
+       ignore_errors: yes
+       no_log: True
+
+
+     - name: Apply patches
+       become: true
+       become_method: sudo
+       become_user: root
+       command: yum -y update
+       register: result_out
+       ignore_errors: yes
+       no_log: True
+
+     - meta: flush_handlers
+
+     - name: Patched Server
+       local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/METRO/non-prod/build_logs/patch/patchlog.csv
+       notify:
+         - Restart server
+         - Wait for host
+       when: '"Complete" in result_out.stdout' 
+       ignore_errors: yes
+
+     - name: No patches found to apply so marking server as patched
+       local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/METRO/non-prod/build_logs/patch/patchlog.csv
+       when: '"No Packages marked for Update" in result_out.stdout' 
+       ignore_errors: yes
+
+     - meta: flush_handlers
+

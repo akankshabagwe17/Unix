@@ -1,0 +1,33 @@
+---
+     - name: Update YUM Package 
+       command: yum -y update yum
+       register: result_out
+       ignore_errors: yes
+       no_log: True
+
+
+     - name: Apply patches
+       command: yum -y --exclude *openjdk*,*docker*,ansible*,redis*,openshift*,atomic* update
+       register: result_out
+       ignore_errors: yes
+       no_log: True
+
+     - meta: flush_handlers
+
+     - name: Patched Server
+       local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/TEST/build_logs/patch/patchlog.csv
+       notify:
+         - Restart server
+         - Wait for host
+       when: '"Complete" in result_out.stdout' 
+       ignore_errors: yes
+
+     - name: No patches found to apply so marking server as patched
+       local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/TEST/build_logs/patch/patchlog.csv
+       when: 
+         - '"No packages needed for security" in result_out.stdout  or
+           "No Packages marked for Update" in result_out.stdout'
+       ignore_errors: yes
+
+     - meta: flush_handlers
+

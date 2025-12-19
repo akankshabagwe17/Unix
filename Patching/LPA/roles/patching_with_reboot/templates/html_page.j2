@@ -1,0 +1,49 @@
+<html>
+<body>
+<pre>
+Please find the attachment for detailed information about Patched, Failed and Skipped hosts.
+
+Thank You ...
+</pre>
+
+
+<h3> Patching-Status </h3>
+<table style="width:30%"; border=2 align=left>
+
+<tr><td> Total Skipped Hosts </td> <td> <strong> <font color=grey> {{ total_skipped }} </font> </strong> </td> </tr>
+<tr><td> Total Failed Hosts </td> <td> <strong> <font color=red> {{ total_failed }} </font> </strong> </td> </tr>
+<tr><td> Total Patched Hosts </td> <td> <strong> <font color=green> {{ total_patched }} </font> </strong> </td></tr> </table>
+
+
+<table style="width:30%"; border=2 align=left>
+
+{% for host in patched_hosts|map('trim')|list %}
+{% if host != 'none' %}
+<tr> 
+<td> <font color=green> {{ host }} </font></td>
+<td> <font color=green> Patched </font></td>
+</tr>
+{% endif %}
+{% endfor %}
+
+{% for host in skipped_hosts|map('trim')|list %}
+{% if host != 'none' %}
+<tr>
+<td><font color=grey> {{ host }} </font></td>
+<td><font color=grey> Skipped </font></td>
+</tr>
+{% endif %}
+{% endfor %}
+
+{% for host in failed_hosts|map('trim')|list %}
+{% if host != 'none' %}
+<tr>
+<td><font color=red> {{ host }} </font></td>
+<td><font color=red> Failed </font></td>
+</tr>
+{% endif %}
+{% endfor %}
+
+
+</table></body></html>
+

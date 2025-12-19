@@ -1,0 +1,167 @@
+---
+# tasks file for patching_with_reboot
+
+- name: Running yum update
+  yum: name="*" state=latest update_cache=yes
+  ignore_errors: true
+  register: updated
+
+- name: Check if kernel is updated as part of this upgrade
+  shell: |
+    LAST_KERNEL=$(rpm -q --last kernel | perl -pe 's/^kernel-(\S+).*/$1/' | head -1)
+    CURRENT_KERNEL=$(uname -r)
+
+    if [[ $LAST_KERNEL != $CURRENT_KERNEL ]]; then
+      touch /tmp/reboot
+    fi
+    rpm -q --last kernel | perl -pe 's/^kernel-(\S+).*/$1/' | head -1
+  register: kernel_check
+
+
+- name: Checking if reboot flag exists
+  stat:
+    path: /tmp/reboot
+  register: reboot
+
+- name: Clearing reboot flag
+  file:
+    path: /tmp/reboot
+    state: absent
+  when: reboot.stat.exists == true
+
+- name: Registering globally all patched hosts
+  set_fact:
+    #patched_hosts: "{{item}}"
+    patched_hosts: "{{patched_hosts}} + ['{{item}}']"
+  with_items: "{{ ansible_play_hosts }}"
+  run_once: true
+  delegate_to: localhost
+  vars:
+    patched_hosts: []
+  when: hostvars[item].updated.changed and not hostvars[item].updated.failed
+
+
+- name: Registering globally all skipped hosts
+  set_fact:
+    #skipped_hosts: "{{item}}"
+    skipped_hosts: "{{skipped_hosts}} + ['{{item}}']"
+  with_items: "{{ ansible_play_hosts }}"
+  run_once: true
+  delegate_to: localhost
+  vars:
+    skipped_hosts: []
+  when: not hostvars[item].updated.changed and not hostvars[item].updated.failed
+
+
+- name: Registering globally all failed hosts
+  set_fact:
+    #failed_hosts: "{{item}}"
+    failed_hosts: "{{failed_hosts}} + ['{{item}}']"
+  with_items: "{{ ansible_play_hosts }}"
+  run_once: true
+  delegate_to: localhost
+  vars:
+    failed_hosts: []
+  when: hostvars[item].updated.failed
+
+- name: Get Total count for patched, failed, and skipped hosts
+  block:
+    - name: COUNT TOTAL FAILED HOST
+      set_fact:
+        total_failed: "{{ failed_hosts|length|int }}"
+      vars:
+        failed_hosts: []
+     
+
+    - name: COUNT TOTAL SKIPPED HOST
+      set_fact:
+        total_skipped: "{{ skipped_hosts|length|int }}"
+      vars:
+        skipped_hosts: []
+
+    - debug: var=total_skipped
+
+    - name: COUNT TOTAL PATCHED HOST
+      set_fact:
+        total_patched: "{{ patched_hosts|length|int }}"
+      vars:
+        patched_hosts: []
+     
+  
+- block:
+  - name: Rebooting ...
+    reboot:
+      reboot_timeout: 3000
+
+  when: updated.changed  and reboot.stat.exists == true
+
+- include: mail_summary.yml
+
+
+#- name: Running Post-script
+  #run_once: true
+  #delegate_to: 127.0.0.1
+  #command: /var/crash/health_report.sh
+
+#- block:
+  #- name: Create the summary mail
+    #set_fact:
+      #body_success: "Here is the list of servers that were patched successfully.\n{% if patched_hosts|length > 0 %}{% for host in patched_hosts %}{% if host != 'NoSuchServerName' %} {{host}}\n {% endif %}{% endfor%}{% else %}None\n{% endif %}"
+      #body_failed: "Here is the list of servers that failed to patch.\n{% if failed_hosts|length > 0 %}{% for host in failed_hosts %} {{host}}\n{% endfor%}{% else %}None\n{% endif %}"
+      #body_skipped: "Here is the list of servers that are skipped.\ni.e. Server is updated, no patches available for this servers or YUM is not configured\n\n{% if skipped_hosts|length > 0 %}{% for host in skipped_hosts %} {% if host != 'NoSuchServerName' %} {{host}}\n {% endif %}{% endfor%}{% else %}None\n{% endif %}"
+
+    #vars:
+
+      #patched_hosts: []
+      #failed_hosts: []
+      #skipped_hosts: []
+
+  #- name: Send a summary mail
+    #mail:
+      #host: localhost
+      #port: 25
+      #from: "gsspocans@amdocs.com"
+      #secure: never
+      #subject: 'Summary of patching'
+      #to: 
+      #- Ashwin.Kalele@amdocs.com
+      #- Manish.Mali@amdocs.com
+      #- Mayur.Sawant@amdocs.com
+      #- Rakesh.Nayak@amdocs.com
+      #- Siddharth.Kamble@amdocs.com
+      #- vijay.patil1@amdocs.com
+      #- Manohar.Chavan@amdocs.com
+      #- Mohit.Shokeen@amdocs.com
+      #body: "{{body_success}}\n{{body_skipped}}\n{{body_failed}}"
+      #charset: utf8
+
+  #run_once: true
+  #delegate_to: localhost
+
+
+#- name: Updating patched host list
+  #local_action: shell echo "{{ ansible_hostname }},Success,Completed" >> /ansible/build_logs/patching/patched_host.csv
+  ##with_items: "{{ ansible_play_hosts }}"
+  #when: hostvars[ansible_hostname].updated.changed and not hostvars[ansible_hostname].updated.failed
+  #ignore_errors: yes
+
+#- name: Updating skipped host list
+  #local_action: shell echo "{{ ansible_hostname }},Success,Skipped" >> /ansible/build_logs/patching/skipped_host.csv
+  ##with_items: "{{ ansible_play_hosts }}"
+  #when: not hostvars[ansible_hostname].updated.changed and not hostvars[ansible_hostname].updated.failed
+  #ignore_errors: yes
+
+
+#- name: Updating failed host list
+  #local_action: shell echo "{{ ansible_hostname }},Failed,Failed" >> /ansible/build_logs/patching/failed_host.csv
+  ##with_items: "{{ ansible_play_hosts }}"
+  #when: hostvars[ansible_hostname].updated.failed
+  #ignore_errors: yes
+
+
+#- name: Send Patching status email
+  #local_action: shell cat /ansible/build_logs/patching/patched_host.csv /ansible/build_logs/patching/skipped_host.csv /ansible/build_logs/patching/failed_host.csv|mailx -s " Patching Summary " -a /ansible/build_logs/patching/patched_host.csv -a /ansible/build_logs/patching/skipped_host.csv -a /ansible/build_logs/patching/failed_host.csv Ashwin.Kalele@amdocs.com Manish.Mali@amdocs.com Mayur.Sawant@amdocs.com Rakesh.Nayak@amdocs.com Siddharth.Kamble@amdocs.com vijay.patil1@amdocs.com Manohar.Chavan@amdocs.com Mohit.Shokeen@amdocs.com
+  #delegate_to: localhost
+  #run_once: true
+  #ignore_errors: yes
+   

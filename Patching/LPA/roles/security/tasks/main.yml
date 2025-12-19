@@ -1,0 +1,129 @@
+# tasks file for security
+
+---
+    - name: Checking Package for securtiy update
+      command: yum check-update --security
+      register: result_out
+      ignore_errors: true
+      no_log: true
+
+    - name: Creating logs for RPM DB error
+      local_action: shell echo "{{ ansible_hostname }},RPMDBIssue" >> /ansible/build_logs/precheck/rpmdbissues.csv
+      when: "rpmdb.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs If packages Available
+      local_action: shell echo "{{ ansible_hostname }},Completed,Package" >> /ansible/build_logs/precheck/prechecklogs.csv
+      when: '"package(s) needed for security" in result_out.stdout'
+      ignore_errors: yes
+
+    - name: Creating logs If No Packages Available
+      local_action: shell echo "{{ ansible_hostname }},Completed,NoPackage" >> /ansible/build_logs/precheck/prechecklogs.csv
+      when: '"No packages needed for security" in result_out.stdout'
+      ignore_errors: yes
+
+    - name: Creating logs If No Packages Available
+      local_action: shell echo "{{ ansible_hostname }},Completed,NoPackage" >> /ansible/build_logs/precheck/prechecklogs.csv
+      when: '"No Packages marked for Update" in result_out.stdout'
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh511,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh511.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh61,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh61.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh62,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh62.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh63,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh63.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh64,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh64.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh65,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh65.rc != 0 "
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh66,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh66.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh67,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh67.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh68,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh68.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh69,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh69.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh610,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh610.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh70,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh70.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh71,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh71.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh72,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh72.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh73,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh73.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh74,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh74.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh75,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh75.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh76,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh76.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh77,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh77.rc != 0"
+      ignore_errors: yes
+
+    - name: Creating logs for error while Registering with satellite
+      local_action: shell echo "{{ ansible_hostname }},rh78,SatelliteIssue" >> /ansible/build_logs/precheck/registrationissues.csv
+      when: "rh78.rc != 0"
+      ignore_errors: yes
+

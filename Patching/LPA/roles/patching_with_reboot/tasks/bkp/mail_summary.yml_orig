@@ -1,0 +1,62 @@
+---
+
+- name: CREATE CSV(skipped host)
+  template:
+     src: skipped_hosts_csv.j2
+     dest: /ansible/build_logs/patching/skipped_host.csv
+  delegate_to: localhost
+  vars:
+    skipped_hosts: []
+
+- name: CREATE CSV(failed host)
+  template:
+     src: failed_hosts_csv.j2
+     dest: /ansible/build_logs/patching/failed_host.csv
+  delegate_to: localhost
+  vars:
+    failed_hosts: []
+
+- name: CREATE CSV(patched host)
+  template:
+     src: patched_hosts_csv.j2
+     dest: /ansible/build_logs/patching/patched_host.csv
+  delegate_to: localhost
+  vars:
+    patched_hosts: []
+
+- name: CREATE HTML MAIL(All host)
+  template:
+     src: html_page.j2
+     dest: /ansible/build_logs/patching/html_page.html
+  delegate_to: localhost
+  vars:
+
+    patched_hosts: []
+    failed_hosts: []
+    skipped_hosts: []
+
+
+- name: MAIL PATCHING SUMMARY
+  mail:
+    host: localhost
+    port: 25 
+    subject: Patching summary
+    subtype: html
+    from: "gsspocans@amdocs.com"
+    to: 
+    #- Ashwin.Kalele@amdocs.com
+    #- Mayur.Sawant@amdocs.com
+    - Rakesh.Nayak@amdocs.com
+    #- vijay.patil1@amdocs.com
+    #- Manohar.Chavan@amdocs.com
+    #- Mohit.Shokeen@amdocs.com
+    attach: 
+      - /ansible/build_logs/patching/skipped_host.csv
+      - /ansible/build_logs/patching/failed_host.csv
+      - /ansible/build_logs/patching/patched_host.csv
+    body: "{{ lookup('file', '/ansible/build_logs/patching/html_page.html') }}"
+      
+       
+    charset: utf8
+  run_once: true
+  delegate_to: localhost

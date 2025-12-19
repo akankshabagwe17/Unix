@@ -1,0 +1,30 @@
+---
+# tasks file for pre-check_result
+- name: Checking Package for securtiy update
+  command: yum check-update --security
+  register: result_out
+  ignore_errors: yes
+  no_log: true
+
+
+- name: Creating logs for issue with pkg check
+  local_action: shell echo "{{ ansible_hostname }},{{ ansible_product_name }},RHEL {{ ansible_distribution_version}},{{ ansible_kernel }},Failed,PKG_Check_error" >> /ansible/CMI/TEST/build_logs/precheck/rpmdbissues.csv
+  when: result_out.stderr != ""
+  ignore_errors: yes
+
+- name: Creating logs If packages Available
+  local_action: shell echo "{{ ansible_hostname }},{{ ansible_product_name }},RHEL {{ ansible_distribution_version}},{{ ansible_kernel }},Completed,Package" >> /ansible/CMI/TEST/build_logs/precheck/prechecklogs.csv
+  when: '"package(s) needed for security" in result_out.stdout'
+  ignore_errors: yes
+
+- name: Creating logs If No Packages Available
+  local_action: shell echo "{{ ansible_hostname }},{{ ansible_product_name }},RHEL {{ ansible_distribution_version}},{{ ansible_kernel }},Completed,NoPackage" >> /ansible/CMI/TEST/build_logs/precheck/prechecklogs.csv
+  when: '"No packages needed for security" in result_out.stdout'
+  ignore_errors: yes
+
+
+- name: Send Pre-check result email
+  local_action: shell cat /ansible/build_logs/precheck/prechecklogs.csv /ansible/build_logs/precheck/rpmdbissues.csv|mailx -s "Pre-check Result Summary" -a /ansible/CMI/TEST/build_logs/precheck/prechecklogs.csv -a /ansible/CMI/TEST/build_logs/precheck/rpmdbissues.csv vijaypa@amdocs.com
+  delegate_to: localhost
+  run_once: true
+  ignore_errors: yes

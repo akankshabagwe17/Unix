@@ -1,0 +1,4 @@
+---
+# vars file for collect_sysinfo_post
+output_file_post: os_info_post.csv
+output_file_pre: os_info_pre.csv

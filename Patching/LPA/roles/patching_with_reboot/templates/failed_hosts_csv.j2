@@ -1,0 +1,6 @@
+{% for host in failed_hosts|map('trim')|list %}
+{% if host != 'none' %}
+{{ host }},{{ hostvars[host].ansible_product_name }},{{ hostvars[host].rhel_version.stdout }},{{ hostvars[host].kernel.stdout }},Failed,Failed
+{% endif %}
+{% endfor %}
+

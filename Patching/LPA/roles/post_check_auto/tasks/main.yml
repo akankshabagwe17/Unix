@@ -1,0 +1,8 @@
+---
+# tasks file for post_check_auto
+
+
+- name: Running Post-script
+  run_once: true
+  delegate_to: 127.0.0.1
+  command: /var/crash/health_report_auto.sh

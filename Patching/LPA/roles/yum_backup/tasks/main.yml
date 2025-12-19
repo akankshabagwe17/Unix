@@ -1,0 +1,23 @@
+---
+# tasks file for yum_backup
+ - name: Create backup directory
+   become: true
+   file:
+     path: /etc/yum.repos.d/patch_backup
+     state: directory
+
+ - name: Moving local repos to BKP
+   become: true
+   shell: mv /etc/yum.repos.d/*.repo /etc/yum.repos.d/patch_backup
+   ignore_errors: yes
+
+ - name: ANGEL backup
+   become: true
+   become_user: ctsadmin
+   raw: scp /ansible/CMI/SPRINT/non-prod/LPA/roles/yum_backup/files/angel_lin.sh {{inventory_hostname}}:/tmp/angel_lin.sh
+   delegate_to: localhost
+   ignore_errors: yes
+
+ - name: RUN ANGEL BACKUP
+   raw: /usr/bin/sudo /bin/bash /tmp/angel_lin.sh {{inventory_hostname}}
+   ignore_errors: yes

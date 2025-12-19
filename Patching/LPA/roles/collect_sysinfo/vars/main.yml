@@ -1,0 +1,4 @@
+---
+# vars file for collect_sysinfo
+
+output_file_pre: /ansible/CMI/SPRINT/non-prod/build_logs/patch/os_info.csv

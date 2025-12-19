@@ -1,0 +1,47 @@
+####################################################################################################
+# Deploy iptables for DNS forwarding in Comcast Enterprise
+#
+# NOTE: 
+#   Make sure that the account that you are using in cmilsbauto01 must be able to SSH to  
+#   ctsadmin@<target_server> without supplying a password.
+#
+#   You may need to setup the authorized_keys prior to the executing this.
+# 
+# 
+# Created by Jewsco on 5/12/2017
+####################################################################################################
+---
+- hosts: hosts_needs_iptables 
+  become: true
+
+  tasks:
+  - shell: 'date +%d%b%Y'
+    register: current_time
+
+  - name: check if iptables script exist
+    stat: 
+      path: /usr/local/bin/iptables_forward_realIP_NATedIP.sh
+    register: stat_result      
+
+  - name: create backup if script exist
+    command: /usr/bin/cp /usr/local/bin/iptables_forward_realIP_NATedIP.sh /usr/local/bin/iptables_forward_realIP_NATedIP.sh_{{current_time.stdout}}
+    when: stat_result.stat.exists == True
+
+  - name: preparing iptables script
+    template: src="/sysadmin/tools/customer/Comcast_Enterprise_Prod/Dns_Forwarding_Iptables/iptables_forward_realIP_NATedIP.sh" dest="/usr/local/bin/iptables_forward_realIP_NATedIP.sh" mode=0755 owner=root group=root backup=yes
+    register: new_conf
+
+  - name: running iptables
+    shell: /usr/local/bin/iptables_forward_realIP_NATedIP.sh >> iptables_{{current_time.stdout}}.log
+    args:
+      chdir: /var/log
+
+  - name: making it persistent across reboot
+    lineinfile:  
+      path: /etc/rc.d/rc.local
+      line: '/usr/local/bin/iptables_forward_realIP_NATedIP.sh'
+      owner: root
+      group: root
+      mode: 0744
+   
+

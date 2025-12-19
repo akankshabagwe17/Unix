@@ -1,0 +1,14 @@
+---
+
+- hosts: all
+  gather_facts: yes
+
+  roles:
+   
+    - ssh-check 
+    - collect_sysinfo
+    - pre_tasks
+    - registration
+    - pre-check_result
+    - undo_changes
+    - unregister

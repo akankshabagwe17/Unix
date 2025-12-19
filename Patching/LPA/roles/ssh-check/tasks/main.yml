@@ -1,0 +1,18 @@
+---
+
+- name: Checking SSH
+  local_action: shell ssh ctsadmin@{{ inventory_hostname }} -i /home/ctsadmin/.ssh/id_rsa "echo success"
+  ignore_errors: yes
+  register: ssh_check_test
+
+- debug:
+    msg:
+    - "SSH connectivity for Server {{ inventory_hostname }} is  {{ ssh_check_test.stdout }}"
+  when: ssh_check_test.rc == 0
+
+- debug:
+    msg:
+    - "SSH connectivity for Server {{ inventory_hostname }} is  {{ ssh_check_test.stderr }}"
+  when:  ssh_check_test.rc != 0
+
+  

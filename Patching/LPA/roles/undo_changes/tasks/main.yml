@@ -1,0 +1,18 @@
+---
+# tasks file for undo_changes
+
+- name: Move repo files back
+  shell: mv /etc/yum.repos.d/backup/* /etc/yum.repos.d/
+  ignore_errors: yes
+
+- name: Remove backup directory
+  file:
+   path: /etc/yum.repos.d/backup
+   state: absent
+
+- name: uncomment proxy if present in yum.conf
+  replace:
+   dest: /etc/yum.conf
+   regexp: '^#proxy'
+   replace: 'proxy'
+  ignore_errors: yes

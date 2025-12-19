@@ -1,0 +1,130 @@
+---
+# tasks file for patching_with_reboot
+
+- name: Update YUM Packages
+  command: /usr/bin/sudo yum -y update yum
+  register: result_out
+  ignore_errors: yes
+  no_log: True
+
+
+- name: Apply patches
+  command: /usr/bin/sudo yum -y --exclude *openjdk*,*docker*,ansible*,redis*,openshift*,atomic* update
+  register: result_out
+  ignore_errors: yes
+  register: updated
+
+
+- name: Patched Server
+  local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/SPRINT/non-prod/build_logs/patch/patchlog.csv
+  when: '"Complete" in result_out.stdout'
+  ignore_errors: yes
+
+- name: No patches found to apply so marking server as patched
+  local_action: shell echo "{{ ansible_hostname }},Completed,Patched,`date +%Y-%m-%d`" >> /ansible/CMI/SPRINT/non-prod/build_logs/patch/patchlog.csv
+  when: '"No Packages marked for Update" in result_out.stdout'
+  ignore_errors: yes
+
+
+- name: Check if kernel is updated as part of this upgrade
+  shell: |
+    LAST_KERNEL=$(rpm -q --last kernel | perl -pe 's/^kernel-(\S+).*/$1/' | head -1)
+    CURRENT_KERNEL=$(uname -r)
+
+    if [[ $LAST_KERNEL != $CURRENT_KERNEL ]]; then
+      touch /tmp/reboot
+    fi
+    rpm -q --last kernel | perl -pe 's/^kernel-(\S+).*/$1/' | head -1
+  register: kernel_check
+
+- name: check current kernel version
+  shell: uname -r
+  register: kernel
+
+- name: Check RHEL Version
+  shell: echo "RHEL `cat /etc/redhat-release |awk '{print $--NF}'`"
+  register: rhel_version
+
+
+- name: Checking if reboot flag exists
+  stat:
+    path: /tmp/reboot
+  register: reboot
+
+- name: Clearing reboot flag
+  file:
+    path: /tmp/reboot
+    state: absent
+  when: reboot.stat.exists == true
+
+- name: Registering globally all patched hosts
+  set_fact:
+    #patched_hosts: "{{item}}"
+    patched_hosts: "{{patched_hosts}} + ['{{item}}']"
+  with_items: "{{ ansible_play_hosts }}"
+  run_once: true
+  delegate_to: localhost
+  vars:
+    patched_hosts: []
+  when: hostvars[item].updated.changed and not hostvars[item].updated.failed
+  ignore_errors: yes
+
+
+- name: Registering globally all skipped hosts
+  set_fact:
+    #skipped_hosts: "{{item}}"
+    skipped_hosts: "{{skipped_hosts}} + ['{{item}}']"
+  with_items: "{{ ansible_play_hosts }}"
+  run_once: true
+  delegate_to: localhost
+  vars:
+    skipped_hosts: []
+  when: not hostvars[item].updated.changed and not hostvars[item].updated.failed
+  ignore_errors: yes
+
+
+- name: Registering globally all failed hosts
+  set_fact:
+    #failed_hosts: "{{item}}"
+    failed_hosts: "{{failed_hosts}} + ['{{item}}']"
+  with_items: "{{ ansible_play_hosts }}"
+  run_once: true
+  delegate_to: localhost
+  vars:
+    failed_hosts: []
+  when: hostvars[item].updated.failed
+  ignore_errors: yes
+
+- name: Get Total count for patched, failed, and skipped hosts
+  block:
+    - name: COUNT TOTAL FAILED HOST
+      set_fact:
+        total_failed: "{{ failed_hosts|length|int }}"
+      vars:
+        failed_hosts: []
+     
+
+    - name: COUNT TOTAL SKIPPED HOST
+      set_fact:
+        total_skipped: "{{ skipped_hosts|length|int }}"
+      vars:
+        skipped_hosts: []
+
+    - debug: var=total_skipped
+
+    - name: COUNT TOTAL PATCHED HOST
+      set_fact:
+        total_patched: "{{ patched_hosts|length|int }}"
+      vars:
+        patched_hosts: []
+     
+  
+- block:
+  - name: Rebooting ...
+    reboot:
+      reboot_timeout: 300
+    ignore_errors: yes 
+
+  when: updated.changed  and reboot.stat.exists == true
+
+- include: mail_summary.yml

@@ -1,0 +1,37 @@
+---
+# tasks file for yum-config
+
+- name: Craete bkp dir
+  file:
+    path: /etc/yum.repos.d/bkp
+    state: directory
+
+- name: Remove any old repositories
+  shell: "mv /etc/yum.repos.d/*.repo /etc/yum.repos.d/bkp"
+
+- name: Add RedHat Linux server 6 x86_64 repository
+  yum_repository:
+    name: rhel6_server_latest_x86_64
+    description: "RedHat Linux server 6 - latest - x86_64"
+    file: rhel6
+    baseurl: "{{ RHEL6 }}"
+    enabled: yes
+    gpgcheck: 0
+  when: ansible_os_family == "RedHat" and ansible_distribution_major_version == "6"
+
+- name: Add RedHat Linux server 7 x86_64 repository
+  yum_repository:
+    name: rhel7_server_latest_x86_64
+    description: "RedHat Linux server 7 - latest - x86_64"
+    file: rhel7
+    baseurl: "{{ RHEL7 }}"
+    enabled: yes
+    gpgcheck: 0
+  when: ansible_os_family == "RedHat" and ansible_distribution_major_version == "7"
+
+
+- name: yum-clean-metadata
+  command: yum clean all
+  args:
+    warn: no
+

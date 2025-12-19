@@ -1,0 +1,46 @@
+# tasks file for pre_tasks
+---
+    - name: Create backup directory
+      file:
+       path: /etc/yum.repos.d/backup
+       state: directory
+
+    - name: Moving local repos to BKP
+      shell: mv /etc/yum.repos.d/*.repo /etc/yum.repos.d/backup
+      ignore_errors: yes
+
+    - name: find old rpmdb files to remove
+      find:
+       path: /var/lib/rpm/
+       pattern: '__db*'
+       use_regex: yes
+      register: old_rpmdb
+      ignore_errors: yes
+
+    - name: Remove old rpmdb  files
+      file:
+       path: "{{ item.path }}"
+       state: absent
+      with_items: "{{ old_rpmdb.files }}"
+
+    - name: Rebuild RPM DB
+      command: rpm --rebuilddb
+      ignore_errors: yes
+
+    - name: Remove katello
+      yum:
+       name: katello*
+       state: absent
+
+    - name: Comment proxy if present in yum.conf
+      replace:
+       dest: /etc/yum.conf
+       regexp: '^proxy'
+       replace: '#proxy'
+      ignore_errors: yes
+      register: proxy
+
+    - name: unset proxy
+      shell: unset http_proxy;unset https_proxy
+      ignore_errors: yes
+

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1" charset="ISO-8859-1">
+<title>Patching_Sanity</title>
+<script>
+function myFunction(){
+  // Declare variables 
+  var input, filter, table, tr, td, i;
+  input = document.getElementById("myInput");
+  filter = input.value.toUpperCase();
+  table = document.getElementById("myTable");
+  tr = table.getElementsByTagName("tr");
+
+  // Loop through all table rows, and hide those who do not match the search query
+  for (i = 1; i < tr.length; i++) {
+    td = tr[i].getElementsByTagName("td") ; 
+    for(j=0 ; j<td.length ; j++)
+    {
+      var tdata = td[j] ;
+      if (tdata) {
+        if (tdata.innerHTML.toUpperCase().indexOf(filter) > -1) {
+          tr[i].style.display = "";
+          break ; 
+        } else {
+          tr[i].style.display = "none";
+        }
+      } 
+    }
+  }
+}
+</script>
+
+<style type="text/css">
+
+table, th, td {
+border: 1px solid black;  // changing-colors
+// word-wrap: break-word;
+}
+
+tr:first-child {
+  font-weight: bold;
+}
+
+tr:nth-child(even) {background: #eef}  // changing-colors
+tr:nth-child(odd) {background: #fee}   // changing-colors
+
+* {
+  box-sizing: border-box;
+}
+
+#myInput {
+  background-image: url("search.png");
+  background-position: left center;
+  background-repeat: no-repeat;
+  width: 94%;
+  font-size: 16px;
+  padding: 8px 20px 8px 40px;
+  border:2px solid Tomato;  // changing-colors
+  margin-bottom: 18px;
+}
+
+#myTable {
+  border-collapse: collapse;
+  border: 1px solid #ddd;  // changing-colors
+  width: 100%;
+  margin-top: 18px;
+  // Remove the // in front of the below two lines, to get fixed-width
+  // table-layout: fixed;
+  // word-wrap: break-word;
+  // font-size: 18px;
+}
+
+#myTable th, #myTable td {
+  text-align: left;
+  padding: 12px;
+}
+
+#myTable tr {
+  border-bottom: 1px solid #ddd;  // changing-colors
+}
+
+#myTable tr:first-child:hover, #myTable tr:hover {
+  background-color: DeepSkyBlue;    // changing-colors
+}
+
+#myTable tr:first-child {
+  background-color: CornflowerBlue;    // changing-colors
+  font-weight: bold;
+}
+
+</style>
+</head>
+<body>
+<h2 style="text-align:center;background-color:DodgerBlue;color:White;">SYSTEM SANITY STATUS</h2>
+<input type="text" id="myInput" onkeyup="myFunction()" placeholder="Search in all Fields...." title="Type in a Search String" autofocus="autofocus">
+<table id="myTable">
+<tr>
+<td>HOSTNAME</td>
+<td>IP_ADDRESS</td>
+<td>GATEWAY</td>
+<td>ETH_LINK</td>
+<td>UPTIME</td>
+<td>SSH</td>
+<td>RUN-LEVEL</td>
+<td>OS</td>
+<td>OS_VERSION</td>
+<td>SYSTEM_KERNEL</td>
+<td>NTP_ENABLED</td>
+<td>NTP_STATUS</td>
+</tr>
+<tr>
+<td>mwhlvs1321</td>
+<td>10.98.250.132</td>
+<td>eth0 eth6 eth6</td>
+<td>18min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvs1399</td>
+<td>10.98.250.134</td>
+<td>eth0 eth10 eth10</td>
+<td>18min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1384</td>
+<td>10.98.250.147 172.17.0.1</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps</td>
+<td>18min</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.49.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: no</td>
+</tr>
+<tr>
+<td>mwhlvsp1387</td>
+<td>10.98.250.131</td>
+<td>eth0 eth3 eth3</td>
+<td>18min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1388</td>
+<td>10.98.250.140 172.17.0.1</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps</td>
+<td>18min</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.49.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: yes</td>
+</tr>
+<tr>
+<td>mwhlvsp1389</td>
+<td>10.98.250.141</td>
+<td>eth0 eth8 eth8</td>
+<td>17min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1390</td>
+<td>10.98.250.142</td>
+<td>eth0 eth13 eth13</td>
+<td>17min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1391</td>
+<td>10.98.250.143</td>
+<td>eth0 eth5 eth5</td>
+<td>16min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1392</td>
+<td>10.98.250.144 172.17.0.1</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps [633987.685597] device veth98218c5 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [634032.763797] device veth98218c5 left promiscuous mode [634110.237056] device veth9ee3ac3 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [1489040.210242] device veth9ee3ac3 left promiscuous mode [1489056.612476] device veth8ed53fd entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [1489560.591797] device veth8ed53fd left promiscuous mode [1489809.086405] device veth79afa57 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [1489983.154316] device veth79afa57 left promiscuous mode [1495246.748085] device vethcf94b9a entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [1495261.677239] device vethcf94b9a left promiscuous mode [1510545.877256] device veth86e1576 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [1566677.927076] device veth86e1576 left promiscuous mode [1566845.471007] device veth54685f9 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [1765711.987601] device veth54685f9 left promiscuous mode [1918775.242538] device veth7983ee0 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [4018769.725440] device veth7983ee0 left promiscuous mode [4018780.668982] device veth79b88c8 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready [4019403.707575] device veth79b88c8 left promiscuous mode [4019415.963263] device veth106fff5 entered promiscuous mode link is not ready link is not ready link becomes ready link becomes ready</td>
+<td>209days</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.25.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: yes</td>
+</tr>
+<tr>
+<td>mwhlvsp1393</td>
+<td>10.98.250.145</td>
+<td>eth0 eth7 eth7</td>
+<td>16min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1394</td>
+<td>10.98.250.146 172.17.0.1</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps</td>
+<td>16min</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.49.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: yes</td>
+</tr>
+<tr>
+<td>mwhlvsp1397</td>
+<td>10.98.250.148</td>
+<td>eth0 eth2 eth2</td>
+<td>15min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp1398</td>
+<td>10.98.250.133</td>
+<td>eth0 eth2 eth2</td>
+<td>15min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp398.amdocs.com</td>
+<td>10.98.250.154</td>
+<td>eth0 eth17 eth17</td>
+<td>14min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp399.amdocs.com</td>
+<td>10.98.250.149</td>
+<td>eth0 eth17 eth17</td>
+<td>14min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp493.amdocs.com</td>
+<td>10.98.250.135</td>
+<td>eth0 eth14 eth14</td>
+<td>5min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp494.amdocs.com</td>
+<td>10.98.250.136</td>
+<td>eth0 eth14 eth14</td>
+<td>5min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp495.amdocs.com</td>
+<td>10.98.250.137</td>
+<td>eth0 eth12 eth12</td>
+<td>5min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp496.amdocs.com</td>
+<td>10.98.250.138</td>
+<td>eth0 eth12 eth12</td>
+<td>5min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp497.amdocs.com</td>
+<td>10.98.250.139</td>
+<td>eth0 eth14 eth14</td>
+<td>5min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+<tr>
+<td>mwhlvsp506</td>
+<td>10.98.250.151</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps</td>
+<td>4min</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.25.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: yes</td>
+</tr>
+<tr>
+<td>mwhlvsp509</td>
+<td>10.98.250.153</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps</td>
+<td>4min</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.49.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: yes</td>
+</tr>
+<tr>
+<td>mwhlvsp772</td>
+<td>10.98.250.152</td>
+<td>via 10.98.250.1 ens192</td>
+<td>NIC Link is Up 10000 Mbps</td>
+<td>4min</td>
+<td>active(running)</td>
+<td>run-level 3</td>
+<td>rhel</td>
+<td>7.9</td>
+<td>3.10.0-1160.49.1.el7.x86_64</td>
+<td>NTP enabled: yes</td>
+<td>NTP synchronized: yes</td>
+</tr>
+<tr>
+<td>mwhlvspicrw24</td>
+<td>10.98.250.150</td>
+<td>eth0 eth5 eth5</td>
+<td>4min</td>
+<td>run-level 3</td>
+<td>6.10</td>
+<td>2.6.32-754.41.2.el6.x86_64</td>
+</tr>
+</table>
+
+</body>
+</html>

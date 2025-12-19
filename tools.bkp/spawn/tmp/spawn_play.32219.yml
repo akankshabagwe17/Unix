@@ -1,0 +1,58 @@
+########################################################
+# Playbook created by spawn on 19Oct2018_111007 by miguelle
+########################################################
+---
+- name: Creating "{{ guest }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from mwhlvcmmcb01
+      vmware_guest:
+        hostname: 10.123.57.60
+        username: root
+        password: plu10to0
+        validate_certs: no
+        datacenter: "DRCMCENT"
+        cluster: "MidMarketDR"
+        name: "{{ guest }}"
+        template: mwhlvcmmcb01
+        state: poweredon
+
+        networks:
+         - name: "CMCENT_DR_PET|AP_CRM|CRM_DB"
+           type: static
+           network_type: standard
+           ip: "{{ GuestIP }}"
+           netmask: "{{ GuestNetmask }}"
+           gateway: "{{ GuestGateway }}"
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+
+          - disk0:
+            size_gb: 48
+            type: eagerZeroedThick
+            datastore: MMDRCL_DS04
+
+
+          - disk1:
+            size_gb: 252
+            type: eagerZeroedThick
+            datastore: MMDRCL_DS04
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

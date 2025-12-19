@@ -1,0 +1,117 @@
+---
+# file: roles/satellite_subscribe_v2/tasks/main.yml
+# Description: Subscribe to Satellite6
+# Author: Jewsco Jacquez, created on July 8, 2020
+
+- name: removing any remnant script in /tmp
+  become: yes
+  become_user: ctsadmin
+  raw: ssh -o "StrictHostKeyChecking=no" -o ConnectTimeout=2 -o "GSSAPIAuthentication=no" {{inventory_hostname}} /usr/bin/sudo rm -f /tmp/satellite_subscribe_v2.sh
+  delegate_to: localhost
+  tags:
+    - sat_subscribe_v2
+    
+
+- name: preparing satellite subscription script 
+  become: yes
+  become_user: ctsadmin
+  raw: scp /ansible/CMI/TEST/LPA/roles/satellite_subscribe_v2/files/satellite_subscribe_v2.sh {{inventory_hostname}}:/tmp/satellite_subscribe_v2.sh
+  delegate_to: localhost
+  tags:
+    - sat_subscribe_v2
+
+- name: Register SB DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{SB_DR}}"
+  when: " 'mwhlsb' in inventory_hostname"
+  tags:
+    - sat_subscribe_v2
+
+- name: Register Altice  PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{ALTICE_PROD}}"
+  when:  ('cmilcb' in inventory_hostname) or ('cmilvcb' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register Altice  DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{ALTICE_DR}}"
+  when:  ('mwhlcb' in inventory_hostname) or ('mwhlvcb' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register SPRINT DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{SPRINT_DR}}"
+  when:  ('mwhlsp' in inventory_hostname) or ('mwhlvsp' in inventory_hostname) or ('mwhlvs' in inventory_hostname)   
+  tags:
+    - sat_subscribe_v2
+
+- name: Register CRICKET SFR  hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CRICKET_DR}}" || /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CRICKET_PLAB}}"
+  when:  ('mwhlvat' in inventory_hostname) or ('mwhlat' in inventory_hostname) or ('atllat' in inventory_hostname) or  ('atllvat'  in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register METRO DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{METRO_DR}}"
+  when:  ('mwhlvmp' in inventory_hostname) or ('atllmp' in inventory_hostname) or ('atllvmp'  in inventory_hostname) or ('mwhlmp' in inventory_hostname) 
+  tags:
+    - sat_subscribe_v2
+
+- name: Register CME DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CME_DR}}"
+  when:  ('mwhlvcmm' in inventory_hostname) or ('mwhlvcmp' in inventory_hostname) or ('mwhlvcme' in inventory_hostname) or ('mwhlvcom' in inventory_hostname) or ('mwhlvcmc' in inventory_hostname) or ('mwhlvcmk' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register CMD DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CMD_DR}}"
+  when:  ('mwhlvcmd' in inventory_hostname) or ('mwhlcmd' in inventory_hostname) or ('mwhlvcqd' in inventory_hostname) or ('mwhlvcxm' in inventory_hostname) or ('mwhlvcdp' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register USCC DR hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash  /tmp/satellite_subscribe_v2.sh "{{USCC_DR}}"
+  when:  ('mwhlusc' in inventory_hostname) or ('mwhlvusc' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register SB PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{SB_PROD}}"
+  when:  ('cmilsb' in inventory_hostname) or ('cmilvsb' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register SPRINT PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{SPRINT_PROD}}"
+  when:  ('cmilsp' in inventory_hostname) or ('cmilvsp' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register CRICKET PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CRICKET_PROD}}"
+  when:  ('cmilat' in inventory_hostname) or ('cmilvat' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register METRO PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{METRO_PROD}}"
+  when:  ('cmil6' in inventory_hostname) or ('cmilmp' in inventory_hostname) or ('cmilvmp' in inventory_hostname) 
+  tags:
+    - sat_subscribe_v2
+
+- name: Register CME PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CME_PROD}}"
+  when:  ('cmilcom' in inventory_hostname) or ('cmilvcme' in inventory_hostname) or ('cmilvcmm' in inventory_hostname) or ('cmilcme' in inventory_hostname) or ('cmilvcmc' in inventory_hostname) or ('cmilvcmk' in inventory_hostname) or ('cmilvcmp' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register CMD PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{CMD_PROD}}"
+  when:  ('cmilcmd' in inventory_hostname) or ('cmilvcmd' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2
+
+- name: Register USCC PROD hosts to Satallite
+  raw: /usr/bin/sudo /bin/bash /tmp/satellite_subscribe_v2.sh "{{USCC_PROD}}"
+  when:  ('cmilusc' in inventory_hostname) or ('cmilvusc' in inventory_hostname)
+  tags:
+    - sat_subscribe_v2

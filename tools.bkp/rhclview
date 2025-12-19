@@ -1,0 +1,103 @@
+#!/usr/local/bin/perl
+###################################################################################
+#
+# Description: Script to get the failover node of a package/service
+#
+# Created on August 24, 2011 by Jewsco
+#
+# Prerequisites: XML::Simple Perl Module 
+#
+# Last Update: Dec 18, 2012
+#
+# Updated Perl to use /usr/local/bin/perl instead of /usr/local/perl588/bin/perl by Jewsco
+#
+#
+###################################################################################
+#
+#
+$Clustat="/usr/sbin/clustat";
+$OutFile="/tmp/rhcs.clustat.out.$$";
+$ClusConf="/etc/cluster/cluster.conf";
+
+use XML::Simple;
+use Data::Dumper;
+
+## Create object
+$xml = new XML::Simple; 
+
+## Read Cluster.conf file
+$data = $xml->XMLin("$ClusConf");
+
+## Load clustat output 
+open(CL_IN, "$Clustat |") || die "Failed to run $Clustat $!";
+open(CL_OUT, ">>$OutFile" ) || die "Failed to write on $OutFile $!";
+while (<CL_IN>)
+{
+	print CL_OUT $_;
+}
+close(CL_IN);
+close(CL_OUT);
+
+
+##Print output
+##print Dumper($data);
+
+## Print some cluster information
+print "\n";
+open(CLST_OUT, "<$OutFile") || die "Failed to open $OutFile $!";
+while (<CLST_OUT>) 
+{
+	print $_;
+	last if $. == 2;
+}
+close(CLST_OUT);
+print "\n";
+
+# Print Service and its failover node
+foreach $Svc (keys %{$data->{rm}->{service}})
+{
+	##Debug
+	##print "Service[$Svc] \n";
+	##print "$Svc with fodm of $data->{rm}->{service}->{$Svc}->{domain} ";
+
+	open(CLST_OUT, "<$OutFile") || die "Failed to open $OutFile $!";
+	LBL1: while (<CLST_OUT>) 
+	{
+		if (/:$Svc\s+([^\s]+)\s+([^\s]+)/) 
+		{
+			print "$Svc running on $1\n";
+			close(CLST_OUT);
+			last LBL1;
+			
+		}
+
+	}
+
+        $FoDomain=$data->{rm}->{service}->{$Svc}->{domain};
+
+ 	##Debug
+        ##print "FoDomain: $FoDomain\n";
+
+        foreach $FoNode (keys %{$data->{rm}->{failoverdomains}->{failoverdomain}->{$FoDomain}->{failoverdomainnode}})
+	{
+		##Debug
+		##print "$FoNode ";
+		open(CLST_OUT, "<$OutFile") || die "Failed to open $OutFile $!";
+		LBL2: while (<CLST_OUT>)
+		{
+			s/,//;
+			if (/^\s$FoNode\s+([^\s]+)\s+([^\s]+)/)   
+			{
+				print "	Order[$data->{rm}->{failoverdomains}->{failoverdomain}->{$FoDomain}->{failoverdomainnode}->{$FoNode}->{priority}] Node[$FoNode] Status:$2";
+                        	close(CLST_OUT);
+                        	last LBL2;
+			}
+
+                }
+		print " \n";
+	}
+	print "\n";
+}
+
+## Remove temporary files
+unlink $OutFile;

@@ -1,0 +1,5 @@
+---
+- hosts: all
+  serial: 15
+  roles:
+    - collect_sysinfo

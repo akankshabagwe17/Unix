@@ -1,0 +1,12 @@
+---
+# tasks file for sys-conf-back created by Manohar
+#This script will take all system config files backup and store into the /var/crash/tmp/ with directory name `date '+%m%d%y_%H%M'`
+
+- hosts: all
+  tasks:
+
+    - name: copy lin_angel_updated_Mail-JVM.sh
+      copy: src=/etc/ansible/roles/sys-conf-back/files/lin_angel_updated_Mail-JVM.sh dest=/tmp/lin_angel_updated_Mail-JVM.sh
+
+    - name: Run file and take system config backup
+      command: sh /tmp/lin_angel_updated_Mail-JVM.sh

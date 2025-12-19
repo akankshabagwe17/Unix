@@ -1,0 +1,12 @@
+---
+
+- name: Copy Sanity Script
+  hosts: all
+  become: true
+  become_user: ctsadmin
+  become_method: sudo
+
+  tasks:
+    - command: scp /ansible/CMI/SPRINT/non-prod/LPA/HealthCheck.sh {{ inventory_hostname }}:/tmp/
+      delegate_to: localhost
+  ignore_errors: yes

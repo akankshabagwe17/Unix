@@ -1,0 +1,6 @@
+---
+
+- hosts: all
+  serial: 15
+  roles:
+    - yum_backup

@@ -1,0 +1,51 @@
+########################################################
+#Playbook created by sysmaker on 09May2017_092350 by 
+########################################################
+---
+- name: Create VM from redhat7
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Create a VM from redhat7
+      vmware_guest:
+        hostname: 10.124.61.23
+        username: root
+        password: newroot
+        validate_certs: no
+        datacenter: Management
+        cluster: Cluster1
+        name: "{{ guest }}"
+        template: redhat7
+        state: poweredon
+
+        disk:
+          - disk1:
+            size_gb: 10
+            type: thin
+            datastore: datastore2
+
+        networks:
+         - name: "VM Network"
+           type: vmxnet3
+           network_type: standard
+           ip: 10.10.10.10
+           netmask: 255.255.255.0
+           gateway: 10.10.10.1
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

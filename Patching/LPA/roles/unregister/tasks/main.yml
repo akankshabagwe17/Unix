@@ -1,0 +1,6 @@
+---
+# tasks file for unregister
+- name: Unregister
+  redhat_subscription:
+    state: absent
+  ignore_errors: yes

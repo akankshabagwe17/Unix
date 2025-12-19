@@ -1,0 +1,23 @@
+---
+# tasks file for collect_sysinfo
+
+- name: clean file
+  become: true
+  become_method: sudo
+  copy:
+    dest: "{{ output_file_pre }}"
+    content: 'Hostname,OS_Version,Kernel_Version'
+  run_once: yes
+  delegate_to: localhost
+
+- name: Fill OS Info
+  lineinfile:
+    path: "{{ output_file_pre }}"
+    line: "{{ ansible_hostname }},\
+      RHEL {{ ansible_distribution_version }},\
+      {{ ansible_kernel }}"
+  # Tries to prevent concurrent writes.
+  #throttle: 1
+  delegate_to: localhost
+
+  

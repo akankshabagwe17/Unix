@@ -1,0 +1,64 @@
+########################################################
+# Playbook created by spawn on 20Feb2018_123023 by gabriesi
+########################################################
+---
+- name: Creating "{{ guest }}"
+  hosts: localhost
+  gather_facts: false
+  connection: local
+  user: remote
+
+  tasks:
+    - name: Cloning from cmilvatkaf101
+      vmware_guest:
+        hostname: 10.204.1.240
+        username: root
+        password: plu10to0
+        validate_certs: no
+        datacenter: "cmiatdca"
+        cluster: "cmiataceclustr7"
+        name: "{{ guest }}"
+        template: cmilvatkaf101
+        state: poweredon
+
+        networks:
+         - name: "VMAPPNET"
+           type: static
+           network_type: standard
+           ip: "{{ GuestIP }}"
+           netmask: "{{ GuestNetmask }}"
+           gateway: "{{ GuestGateway }}"
+
+        hardware:
+          scsi: paravirtual
+          vcpu.hotadd: yes
+          mem.hotadd: yes
+
+        disk: 
+
+          - disk0:
+            size_gb: 100
+            type: eagerZeroedThick
+            datastore: ACECLUS7_DS01
+
+
+          - disk1:
+            size_gb: 70
+            type: eagerZeroedThick
+            datastore: ACECLUS7_DS01
+
+
+          - disk2:
+            size_gb: 170
+            type: eagerZeroedThick
+            datastore: ACECLUS7_DS01
+
+        wait_for_ip_address: yes
+      delegate_to: localhost
+      register: deploy
+
+    - name: IP address info
+      debug:
+        msg: "{{ deploy.instance.ipv4 }} {{ guest }}"
+
+

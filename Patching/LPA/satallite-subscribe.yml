@@ -1,0 +1,5 @@
+---
+
+- hosts: all
+  roles:
+    - satellite_subscribe_v2

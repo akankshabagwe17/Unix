@@ -1,0 +1,10 @@
+#!/bin/bash
+export vMAHost="10.124.30.54"
+export vMAUser="vi-admin"
+export vMAScriptDir="/home/vi-admin/scripts"
+export vMAListTypes=${vMAScriptDir}/get_view_types.pl
+export vMAVmdisk=${vMAScriptDir}/get_vm_details.pl
+echo -n "Enter MariaDB password: "
+read -s "DBPass"
+export DBPass
+echo
